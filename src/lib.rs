@@ -763,7 +763,8 @@ fn get_pad_len(hrtf_len: usize, block_len: usize) -> usize {
 
 /// See module docs.
 pub struct HrtfProcessor {
-    hrtf_sphere: HrtfSphere,
+    // Shared by its clones: only read, and about 2 MB.
+    hrtf_sphere: Arc<HrtfSphere>,
     left_in_buffer: Vec<Complex<f32>>,
     right_in_buffer: Vec<Complex<f32>>,
     scratch_buffer: Vec<Complex<f32>>,
@@ -868,7 +869,7 @@ impl HrtfProcessor {
     /// `interpolation_steps` is the amount of slices to cut source to.
     /// `block_len` is the length of each slice.
     pub fn new(hrir_sphere: HrirSphere, interpolation_steps: usize, block_len: usize) -> Self {
-        let hrtf_sphere = HrtfSphere::new(hrir_sphere, block_len);
+        let hrtf_sphere = Arc::new(HrtfSphere::new(hrir_sphere, block_len));
 
         let pad_length = get_pad_len(hrtf_sphere.length, block_len);
 
